@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Aperture, Archive, ArrowLeftToLine, ArrowRightFromLine, Asterisk, Boxes, Compass, FlaskConical, Layers3, LayoutGrid, Menu, Network, Orbit, Plus, Search, Settings2 } from 'lucide-react';
+import { Aperture, Archive, Asterisk, Boxes, Compass, FlaskConical, Layers3, LayoutGrid, Network, Orbit, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2 } from 'lucide-react';
 import { activeModules, moduleById, workspaceViews, type ModuleId, type PageId } from '@/lib/model';
 import Dialog from './Dialog';
 
@@ -22,6 +22,8 @@ type Props = {
 
 export default function Navigation({ page, collapsed, busy, canCapture, onCollapse, onSearch, onCapture }: Props) {
   const [mobile, setMobile] = useState(false);
+  const SidebarIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  const sidebarLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
   const name = page === 'dashboard' || page === 'settings' || page === 'direction-studio' ? workspaceViews[page] : moduleById(page).name;
   const closeMobile = () => setMobile(false);
   const moduleLink = (id: ModuleId) => {
@@ -41,14 +43,13 @@ export default function Navigation({ page, collapsed, busy, canCapture, onCollap
       <Settings2 size={17}/><span className="nav-label">Settings</span></Link>
   </nav>;
   return <>
-    <aside className="sidebar">
+    <aside className="sidebar" id="workspace-sidebar" inert={collapsed}>
       <Link className="identity" href="/" aria-label="The Creative Ecosystem overview"><Asterisk size={32}/><strong className="identity-copy">THE CREATIVE<br/>ECOSYSTEM</strong></Link>
       <div className="side-scroll">{nav}</div>
-      <button className="sidebar-toggle" disabled={busy} onClick={onCollapse} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
-        {collapsed ? <ArrowRightFromLine size={17}/> : <ArrowLeftToLine size={17}/>}<span className="nav-label">Collapse sidebar</span></button>
     </aside>
     <header className="topbar">
-      <button className="mobile-menu icon-button" aria-label="Open navigation" aria-expanded={mobile} onClick={() => setMobile(true)}><Menu size={20}/></button>
+      <button type="button" className="sidebar-toggle" aria-disabled={busy} onClick={() => { if (!busy) onCollapse(); }} aria-label={sidebarLabel} title={sidebarLabel} aria-controls="workspace-sidebar" aria-expanded={!collapsed}><SidebarIcon size={19} strokeWidth={1.65} aria-hidden="true"/></button>
+      <button type="button" className="mobile-menu icon-button" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={mobile} onClick={() => setMobile(true)}><PanelLeftOpen size={19} strokeWidth={1.65} aria-hidden="true"/></button>
       <div className="breadcrumbs"><span>Ecosystem / </span><strong>{name}</strong></div>
       <div className="top-actions">
         <button className="search-trigger" aria-label="Search the ecosystem" aria-keyshortcuts="Control+k Meta+k" onClick={onSearch}><Search size={17}/><span>Search the ecosystem</span><kbd>⌘ / Ctrl K</kbd></button>

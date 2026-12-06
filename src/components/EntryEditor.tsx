@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowUpRight, ImagePlus, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, ImagePlus, X } from 'lucide-react';
 import Dialog from './Dialog';
 import ReferenceImage from './ReferenceImage';
 import { imageAccept, readReferenceImage, transferredImage } from '@/lib/reference-image';
-import { activeModuleId, activeModules, entryType, isWebUrl, moduleById, tasteCategories, tasteCategory, types, type Entry, type ModuleId } from '@/lib/model';
+import { activeModuleId, activeModules, entryType, isWebUrl, maxVisualFrames, moduleById, tasteCategories, tasteCategory, types, visualFrames, withVisualFrames, type Entry, type ModuleId } from '@/lib/model';
 import { templates } from '@/lib/templates';
 import { saveEntry } from '@/lib/database';
 import type { RunChange } from '@/hooks/use-workspace';
@@ -82,6 +82,33 @@ export default function EntryEditor({ original, editing, entries, busy, error, r
   const linkPreview = preview?.url === url ? preview : undefined;
   const cover = hiddenCover === url ? undefined : linkPreview?.image;
   const media = entry.imageData || entry.imageUrl || cover;
+  const frames = visualFrames(entry);
+  async function addFrames(files: File[]) {
+    if (!files.length || busy || reading) return;
+    if (frames.length + files.length > maxVisualFrames) {
+      setInvalid('A storyboard can hold up to ' + maxVisualFrames + ' frames.'); return;
+    }
+    const attempt = ++attachment.current;
+    setInvalid(''); setReading(true);
+    try {
+      const images: string[] = [];
+      for (const file of files) images.push(await readReferenceImage(file));
+      if (attempt === attachment.current) setEntry(previous => withVisualFrames(previous, [...visualFrames(previous), ...images]));
+    } catch (cause) {
+      if (attempt === attachment.current) setInvalid(cause instanceof Error ? cause.message : 'Could not prepare the storyboard.');
+    } finally { if (attempt === attachment.current) setReading(false); }
+  }
+  function changeFrame(index: number, offset?: number) {
+    if (offset === undefined) setHiddenCover(url);
+    setEntry(previous => {
+      const next = visualFrames(previous);
+      if (offset === undefined) next.splice(index, 1);
+      else if (index + offset >= 0 && index + offset < next.length) {
+        [next[index], next[index + offset]] = [next[index + offset], next[index]];
+      }
+      return withVisualFrames(previous, next);
+    });
+  }
   const activeDomain = activeModuleId(entry.primaryModule);
   const gallery = activeDomain === 'taste-archive';
   const fields = templates[activeDomain === 'strategist-os' && entryType(entry) === 'experiment' ? 'laboratory' : entry.primaryModule]
@@ -142,7 +169,7 @@ export default function EntryEditor({ original, editing, entries, busy, error, r
               setReading(false);
               setFilename('');
               setHiddenCover(url);
-              setEntry(previous => ({ ...previous, imageData: undefined, imageUrl: undefined }));
+              setEntry(previous => withVisualFrames(previous, visualFrames(previous).slice(1)));
             }}><X size={18}/></button>
           </div>
         </> : <button type="button" className="upload-button" disabled={busy} onClick={() => fileInput.current?.click()}>
@@ -152,6 +179,18 @@ export default function EntryEditor({ original, editing, entries, busy, error, r
           onChange={event => { void attach(event.target.files?.[0]); event.target.value = ''; }}/>
       </div>
       {reading && <p className="meta" role="status">Preparing image…</p>}
+      <details className="storyboard-editor">
+        <summary>Storyboard{frames.length > 1 ? ' / ' + frames.length + ' frames' : ''}</summary>
+        <label className="storyboard-upload">Add storyboard images<input type="file" accept={imageAccept} multiple disabled={busy || reading || frames.length >= maxVisualFrames}
+          onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void addFrames(files); }}/></label>
+        <p className="muted">Up to {maxVisualFrames} frames. The first frame is your cover.</p>
+        {frames.length > 0 && <ol className="storyboard-editor-list">{frames.map((src, index) => <li key={index}>
+          <ReferenceImage src={src} title={'Frame ' + (index + 1)}/><small>{index + 1}{index === 0 ? ' / Cover' : ''}</small>
+          <div><button type="button" className="icon-button" aria-label={'Move frame ' + (index + 1) + ' earlier'} disabled={busy || reading || index === 0} onClick={() => changeFrame(index, -1)}><ArrowLeft size={15}/></button>
+            <button type="button" className="icon-button" aria-label={'Move frame ' + (index + 1) + ' later'} disabled={busy || reading || index === frames.length - 1} onClick={() => changeFrame(index, 1)}><ArrowRight size={15}/></button>
+            <button type="button" className="icon-button" aria-label={'Remove frame ' + (index + 1)} disabled={busy || reading} onClick={() => changeFrame(index)}><X size={15}/></button></div>
+        </li>)}</ol>}
+      </details>
       <label className="link-bar"><ArrowUpRight size={16} aria-hidden="true"/><input aria-label="Source URL" type="url"
         placeholder="Add a source link (optional)" value={entry.sourceUrl || ''} onChange={event => {
           setInvalid('');

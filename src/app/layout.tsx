@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import '../components/direction-surfaces.css';
+import './workbench.css';
 
 export const metadata: Metadata = {
   title: 'The Creative Ecosystem',

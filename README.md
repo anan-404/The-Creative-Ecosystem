@@ -57,3 +57,7 @@ To add a module, register its route, name, purpose and default entry type, defin
 ## Scope
 
 Version 0.1 uses browser storage and manual JSON backups. The app server must be running to load or refresh the site. Search scans the local collection. Cross-device sync, collaboration and advanced graph queries are future work. [Roadmap](ROADMAP.md)
+
+### Storyboards and backups
+
+An entry can hold up to 12 ordered visual frames. The first still uses the original cover fields; additional frames are stored in the optional imageFrames field in version-1 backups. Older entries and backups need no migration. Export a fresh backup to include the full storyboard.

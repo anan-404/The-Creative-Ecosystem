@@ -9,6 +9,7 @@ import type { RunChange } from '@/hooks/use-workspace';
 import Dialog from './Dialog';
 import ReferenceImage from './ReferenceImage';
 
+
 const labels = ['A', 'B'] as const;
 type Side = typeof labels[number];
 type Lane = { name: string; note: string; reference: string };
@@ -35,6 +36,7 @@ function readDraft(entry: Entry): Draft {
 }
 
 export default function DirectionStudio({ entries, ready, busy, run, onEntry, onCapture }: Props) {
+  const [appearance, setAppearance] = useState<'soft' | 'original'>('soft');
   const [draft, setDraft] = useState<Draft>(blank);
   const [screen, setScreen] = useState<'example' | 'board'>('example');
   const [editing, setEditing] = useState<{ id: string; updated: string } | null>(null);
@@ -64,9 +66,16 @@ export default function DirectionStudio({ entries, ready, busy, run, onEntry, on
     if (saved) setEditing({ id: next.id, updated });
   };
   const current = screen === 'example' ? example : draft;
-  return <section className="direction-studio" aria-labelledby="direction-heading">
+  return <section className="direction-studio" data-surface={appearance} aria-labelledby="direction-heading">
+    <div className="direction-appearance">
+      <span className="section-number">Workbench preview</span>
+      <div className="direction-appearance-buttons" role="group" aria-label="Direction Studio appearance">
+        <button type="button" aria-pressed={appearance === 'soft'} onClick={() => setAppearance('soft')}>Soft surfaces</button>
+        <button type="button" aria-pressed={appearance === 'original'} onClick={() => setAppearance('original')}>Original</button>
+      </div>
+    </div>
     <header className="direction-hero">
-      <div><p className="section-number">Working room / 01</p><h1 id="direction-heading">Direction<br/><em>Studio.</em></h1>
+      <div><p className="section-number">Working room / 01</p><h1 id="direction-heading">Direction<br/>{' '}<em>Studio.</em></h1>
         <p>Put two creative directions side by side. Choose what to take forward and keep the reason with the work.</p></div>
       <div className="direction-hero-side">
         <div className="direction-mark" aria-hidden="true"><i/><i/><i/><b>A <span>/</span> B</b></div>
@@ -75,7 +84,7 @@ export default function DirectionStudio({ entries, ready, busy, run, onEntry, on
     </header>
     <div className="direction-workflow" aria-label="Creative workflow">
       <Link href="/taste-archive"><span>01</span> Collect <ArrowRight size={15}/></Link>
-      <div><span>02</span> Compare <SplitSquareHorizontal size={15}/></div>
+      <div aria-current="step"><span>02</span> Compare <SplitSquareHorizontal size={15}/></div>
       <div><span>03</span> Decide <ArrowDown size={15}/></div>
     </div>
     <div className="direction-toolbar">

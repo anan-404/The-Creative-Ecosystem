@@ -1,4 +1,4 @@
-import { defaultSettings, isWebUrl, modules, relationshipTypes, types, type Backup, type Entry, type Relationship, type Settings, type Snapshot } from './model';
+import { defaultSettings, isWebUrl, maxVisualFrames, modules, relationshipTypes, types, type Backup, type Entry, type Relationship, type Settings, type Snapshot } from './model';
 import { isLocalReferenceImage } from './reference-image';
 
 const object = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -20,6 +20,9 @@ function validEntry(value: unknown): value is Entry {
     && Array.isArray(value.tags) && value.tags.every(text)
     && webLink(value.sourceUrl) && webLink(value.imageUrl)
     && (value.imageData === undefined || isLocalReferenceImage(value.imageData))
+    && (value.imageFrames === undefined || (Array.isArray(value.imageFrames) && value.imageFrames.length < maxVisualFrames
+      && (isLocalReferenceImage(value.imageData) || (text(value.imageUrl) && isWebUrl(value.imageUrl)))
+      && value.imageFrames.every(frame => isLocalReferenceImage(frame) || (text(frame) && isWebUrl(frame)))))
     && date(value.createdAt) && date(value.updatedAt)
     && object(value.metadata) && Object.values(value.metadata).every(text);
 }

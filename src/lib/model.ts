@@ -27,6 +27,19 @@ export type EntryType = (typeof types)[number];
 export const relationshipTypes = ['inspires', 'supports', 'references', 'contradicts', 'relates-to', 'derived-from', 'part-of'] as const;
 export type RelationshipType = (typeof relationshipTypes)[number];
 
+export const maxVisualFrames = 12;
+
+export function visualFrames(entry: Pick<Entry, 'imageData' | 'imageUrl' | 'imageFrames'>): string[] {
+  const first = entry.imageData || entry.imageUrl;
+  return first ? [first, ...(entry.imageFrames ?? [])] : [];
+}
+
+export function withVisualFrames(entry: Entry, frames: string[]): Entry {
+  const [first, ...rest] = frames;
+  const local = first?.startsWith('data:image/');
+  return { ...entry, imageData: local ? first : undefined, imageUrl: local ? undefined : first, imageFrames: rest.length ? rest : undefined };
+}
+
 export interface Entry {
   id: string;
   title: string;
@@ -38,6 +51,8 @@ export interface Entry {
   sourceUrl?: string;
   imageUrl?: string;
   imageData?: string;
+  /** Additional visual frames in story order, after the cover. */
+  imageFrames?: string[];
   createdAt: string;
   updatedAt: string;
   metadata: Record<string, string>;

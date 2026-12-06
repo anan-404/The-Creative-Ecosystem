@@ -6,6 +6,7 @@ import ReferenceImage from './ReferenceImage';
 type Props = { entries: Entry[]; ready: boolean; onCapture: (file?: File) => void; onEntry: (entry: Entry) => void };
 export default function Dashboard({ entries, ready, onCapture, onEntry }: Props) {
   return <section className="studio-desk">
+    <p className="section-number">Workspace / Overview</p>
     <h1>Studio desk<span>.</span></h1>
     <button className="quick-bar" onClick={() => onCapture()} onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); const file = Array.from(event.dataTransfer.files).find(item => item.type.startsWith('image/')); if (file && ready) onCapture(file); }} disabled={!ready}><Plus aria-hidden="true" size={20}/> Paste a link, drop an image, or jot down an observation... <ArrowUpRight aria-hidden="true" size={17}/></button>
     <nav className="domain-strip" aria-label="Domains">{activeModules.map(module => {

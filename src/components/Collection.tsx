@@ -20,11 +20,12 @@ export default function Collection({ module, entries, ready, onNew, onExperiment
   const visible = records.filter(entry => matchesEntry(entry, query) && (!filter || (gallery
     ? tasteCategory(entry) === filter
     : [entryType(entry), entry.metadata.Category, entry.metadata.Status].includes(filter))));
-  return <section className="workspace-page">
+  return <section className="workspace-page room-page">
     <p className="section-number">{module.domain}</p>
     <div className="workspace-heading"><div><h1>{module.name}<span>.</span></h1><p className="intro">{module.description}</p></div><ModuleIcon id={module.id} size={76}/></div>
     {gallery && <Link className="direction-feature archive-direction" href="/direction-studio"><div><p className="section-number">Next / Put references to work</p><h2>Compare in Direction Studio</h2></div><span>Open studio <b aria-hidden="true">→</b></span></Link>}
-    <div className="list-heading"><h2>{module.collection}</h2><div className="collection-actions">
+    <section className="room-bench" aria-labelledby="room-collection">
+    <div className="list-heading"><h2 id="room-collection">{module.collection}</h2><div className="collection-actions">
       {module.id === 'strategist-os' && <button className="outline-button" disabled={!ready} onClick={onExperiment}>New experiment</button>}
       <button className="capture-button" disabled={!ready} onClick={onNew}><Plus size={16}/>{module.action}</button>
     </div></div>
@@ -42,6 +43,7 @@ export default function Collection({ module, entries, ready, onNew, onExperiment
         <small className="entry-type">{gallery ? tasteCategory(entry) : entryType(entry) === 'experiment' ? 'Experiment' : entry.metadata.Category || entry.type}</small><span className="entry-text"><strong>{entry.title}</strong><small>{entrySummary(entry) || entry.content}</small></span>
         <span className="entry-date">{displayDate(entry.updatedAt)} <ArrowUpRight size={14}/></span>
       </button>)}</div></>}
+    </section>
     {module.id === 'cortex' && <Link className="text-link backup-link" href="/settings#data">Export or restore the workspace <ArrowUpRight size={14}/></Link>}
   </section>;
 }

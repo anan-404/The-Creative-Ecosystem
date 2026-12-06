@@ -1,0 +1,34 @@
+import { test, expect } from '@playwright/test';
+import path from 'node:path';
+import os from 'node:os';
+
+test('soft surfaces preserves a draft, follows the workspace theme and fits mobile', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ce_welcome_seen', 'true'));
+  await page.setViewportSize({ width: 1440, height: 1210 });
+  await page.goto('/direction-studio');
+  const studio = page.locator('.direction-studio');
+  await expect(page.getByRole('button', { name: 'New board', exact: true })).toBeEnabled();
+  await expect(studio).toHaveAttribute('data-surface', 'soft');
+  await expect(studio).toHaveCSS('border-radius', '30px');
+  await page.screenshot({ path: path.join(os.tmpdir(), 'Direction Studio - Soft Charcoal.png'), animations: 'disabled' });
+  await page.getByRole('button', { name: 'New board', exact: true }).click();
+  await page.getByLabel('Board title', { exact: true }).fill('Unsaved appearance test');
+  await page.getByRole('button', { name: 'Original', exact: true }).click();
+  await expect(studio).toHaveAttribute('data-surface', 'original');
+  await expect(page.getByLabel('Board title', { exact: true })).toHaveValue('Unsaved appearance test');
+  await page.getByRole('button', { name: 'Soft surfaces', exact: true }).click();
+  await expect(page.getByLabel('Board title', { exact: true })).toHaveValue('Unsaved appearance test');
+  await page.goto('/settings');
+  await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption('light');
+  await expect(page.locator('.app')).toHaveAttribute('data-theme','light');
+  await page.goto('/direction-studio');
+  await expect(page.locator('.app')).toHaveAttribute('data-theme','light');
+  await expect(page.getByRole('button', { name: 'New board', exact: true })).toBeEnabled();
+  await page.screenshot({ path: path.join(os.tmpdir(), 'Direction Studio - Soft Paper.png'), animations: 'disabled' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(studio).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const y = await studio.locator('.direction-lane').evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
+  expect(y[1]).toBeGreaterThan(y[0]);
+  await expect(page.getByRole('button', { name: 'Product brief', exact: true })).toBeVisible();
+});
