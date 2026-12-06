@@ -253,7 +253,7 @@
 }
 
 
-/* Bruno Ace is reserved for short wayfinding labels and metadata. */
+/* Self-hosted face for body text, controls, and small labels. */
 @font-face {
   font-family: 'Bruno Ace';
   src: url('/fonts/bruno-ace/BrunoAce-Regular.ttf') format('truetype');
@@ -262,7 +262,7 @@
   font-display: swap;
 }
 .app {
-  --microcopy: 'Bruno Ace', var(--mono);
+  --microcopy: var(--bruno);
 }
 .app :is(.section-number, .side-heading, .breadcrumbs, .entry-type, .entry-date, .desk-card-meta, .direction-workflow > * > span, footer) {
   font-family: var(--microcopy);
